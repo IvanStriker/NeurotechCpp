@@ -1,8 +1,4 @@
-﻿#include <bits/stdc++.h>
-using std::cin;
-using std::cout;
-using std::string;
-using std::to_string;
+﻿#include "main.hpp"
 
 namespace problems {
 
@@ -11,7 +7,7 @@ namespace problems {
         auto strN = to_string(N);
         std::ranges::transform(strN, strN.begin(),
                           [](char const c) {return c - '0';});
-        return accumulate(strN.begin(), strN.end(), 0);
+        return std::accumulate(strN.begin(), strN.end(), 0);
     }
 
     void printSumsOfOddAndEven(int a) {
@@ -156,19 +152,115 @@ namespace problems {
     }
 }
 
+namespace myLabs {
+
+    ComplexNumber::ComplexNumber(const double re, const double im)
+        : re_(re), im_(im) {}
+    ComplexNumber::ComplexNumber(const double re)
+        : re_(re), im_(0) {}
+
+    ComplexNumber ComplexNumber::operator+(const ComplexNumber& other) const {
+        return {re() + other.re(), im() + other.im()};
+    }
+
+    ComplexNumber ComplexNumber::operator+=(const ComplexNumber& other) {
+        return *this = operator+(other);
+    }
+
+    ComplexNumber ComplexNumber::operator-(const ComplexNumber& other) const {
+        return operator+(-other);
+    }
+
+    ComplexNumber ComplexNumber::operator-=(const ComplexNumber& other) {
+        return *this = operator-(other);
+    }
+
+    ComplexNumber ComplexNumber::operator*(const ComplexNumber& other) const {
+        return {re() * other.re() - im() * other.im(),
+            re() * other.im() + im() * other.re()};
+    }
+
+    ComplexNumber ComplexNumber::operator*=(const ComplexNumber& other)  {
+        return *this = operator*(other);
+    }
+
+    ComplexNumber ComplexNumber::operator/(const ComplexNumber& other) const {
+        double const div = other.operator*(other.conjugate()).re();
+        ComplexNumber const temp = operator*(other.conjugate());
+        return {temp.re() / div, temp.im() / div};
+    }
+
+    ComplexNumber ComplexNumber::operator/=(const ComplexNumber& other)  {
+        return *this = operator/(other);
+    }
+
+    ComplexNumber ComplexNumber::pow(size_t p) const {
+        if (p == 1)
+            return *this;
+        return operator*(pow(p - 1));
+    }
+
+    ComplexNumber ComplexNumber::operator-() const {
+        return {-re(), -im()};
+    }
+
+    ComplexNumber ComplexNumber::operator+() const {
+        return *this;
+    }
+
+    double ComplexNumber::re() const {
+        return re_;
+    }
+
+    double ComplexNumber::im() const {
+        return im_;
+    }
+
+    double ComplexNumber::abs() const {
+        return std::sqrt(re() * re() + im() * im());
+    }
+
+    double ComplexNumber::arg() const {
+        if (std::abs(re()) < 1e-12 && std::abs(im()) < 1e-12)
+            return 0;
+        return std::numbers::pi * (re() < 0) +
+            std::atan(im() / re());
+    }
+
+    ComplexNumber ComplexNumber::conjugate() const {
+        return {re(), -im()};
+    }
+
+    ComplexNumber Polynom::at(ComplexNumber const& point) const {
+        size_t inx = 0;
+        return std::accumulate(rbegin(), rend(), ComplexNumber(0),
+            [&inx, point](ComplexNumber acc, ComplexNumber const cur) {
+                return acc + cur * point.pow(inx++);
+            });
+    }
+
+}
+
 int main() {
-    using namespace problems;
-    // cout << getSumOfDigits() << '\n';
-    // printSumsOfOddAndEven(1234);
-    // printAmountOfK();
-    // printAverageOfDividableBy3();
-    // cout << getAmountOfMinimum() << '\n';
-    // cout << getOrdinalNumberOfFibonacci() << '\n';
-    // cout << getDNAModified() << '\n';
-    // printAllPowersOf2Until(100);
-    // cout << getMax() << '\n';
-    // cout << getNumberOfPositive() << '\n';
-    // cout << getSumOfDoubleDigitDividableBy8() << '\n';
-    // cout << getAmountOfMaximum() << '\n';
-    printShared();
+    unsigned a = std::numeric_limits<unsigned>::max();
+    unsigned number; cin >> number;
+    cout << "number: " << number << '\n';
+    for (auto i : std::views::iota(0u, number)) {
+        cout << i << '\n';
+    }
+    auto values =
+        std::views::iota(0u, number) |
+        std::views::transform(
+            [](unsigned) {
+            unsigned cur; cin >> cur;
+            return cur;
+        }) | std::ranges::to<std::vector<unsigned>>();
+    for (auto i : values) {
+        cout << i << '\n';
+    }
+    //std::ranges::to<std::vector<unsigned>>();
+    auto minV = *std::ranges::min_element(values);
+    auto cnt = std::ranges::count(values, minV);
+
+    return 0;
 }
